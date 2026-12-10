@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fechamento de Qualidade do Produto</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fontes Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col justify-between antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- =================================================================== -->
+    <!-- FAIXA SUPERIOR PERMANENTE: AMBIENTE DE TESTE                        -->
+    <!-- =================================================================== -->
+    <div class="bg-amber-500 text-slate-950 text-[11px] sm:text-xs font-extrabold tracking-wide py-1.5 px-4 text-center flex items-center justify-center gap-2 shadow-2xs z-40">
+        <svg class="w-4 h-4 shrink-0 text-slate-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+        </svg>
+        <span>AMBIENTE DE TESTE — Versão em homologação operacional</span>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- CABEÇALHO PRINCIPAL                                                 -->
+    <!-- =================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/20 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                        Fechamento de Qualidade do Produto
+                    </h1>
+                    <p class="text-xs text-slate-500">
+                        Controle de Classificação, Defeitos e Rendimento • <span class="text-slate-700 font-semibold">Desenvolvido por SERGIO PERDONA MACHADO</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Indicador de salvamento, Backup JSON e Relógio -->
+            <div class="flex flex-wrap items-center gap-2 self-end lg:self-auto">
+                <span id="storage-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Salvamento ativo
+                </span>
+
+                <button type="button" onclick="exportBackupJSON()" title="Baixar arquivo de backup dos dados" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    Exportar Backup
+                </button>
+
+                <label title="Carregar arquivo de backup JSON salvo anteriormente" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                    </svg>
+                    Restaurar
+                    <input type="file" id="import-backup-input" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                </label>
+
+                <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-mono font-semibold text-slate-700 tabular-nums">
+                    <svg class="w-3.5 h-3.5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span id="live-clock">--/--/---- --:--</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- CONTEÚDO PRINCIPAL                                                  -->
+    <!-- =================================================================== -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 space-y-6 flex-grow">
+
+        <!-- =============================================================== -->
+        <!-- 1. PARÂMETROS DO APONTAMENTO (BITOLA, TURNO, DATA E LINHA)      -->
+        <!-- =============================================================== -->
+        <section class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+
+                <!-- Seletor de Bitola + Botão Nova Bitola -->
+                <div class="lg:col-span-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="bitola-select" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                            1. Bitola do Produto
+                        </label>
+                        <button type="button" onclick="openBitolaModal()" class="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            + Nova Bitola
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <select id="bitola-select" onchange="handleBitolaChange()" class="w-full appearance-none bg-slate-50 border-2 border-slate-300 hover:border-blue-500 focus:border-blue-600 focus:bg-white focus:outline-none text-slate-900 font-bold text-sm rounded-xl px-3.5 py-3 pr-10 transition-colors cursor-pointer">
+                            <!-- Populado via JS -->
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seletor de Turno (A, B, C) -->
+                <div class="lg:col-span-4">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                        2. Turno de Produção (4 Fechamentos/Turno)
+                    </label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="selectTurno('A')" id="btn-turno-A" class="rounded-xl py-2.5 px-2 border-2 font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center cursor-pointer">
+                            <span>TURNO A</span>
+                            <span id="badge-count-A" class="text-[11px] font-mono font-semibold tabular-nums">0/4 reg.</span>
+                        </button>
+                        <button type="button" onclick="selectTurno('B')" id="btn-turno-B" class="rounded-xl py-2.5 px-2 border-2 font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center cursor-pointer">
+                            <span>TURNO B</span>
+                            <span id="badge-count-B" class="text-[11px] font-mono font-semibold tabular-nums">0/4 reg.</span>
+                        </button>
+                        <button type="button" onclick="selectTurno('C')" id="btn-turno-C" class="rounded-xl py-2.5 px-2 border-2 font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center cursor-pointer">
+                            <span>TURNO C</span>
+                            <span id="badge-count-C" class="text-[11px] font-mono font-semibold tabular-nums">0/4 reg.</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Data, Linha/Retífica e Identificação -->
+                <div class="lg:col-span-4 grid grid-cols-3 gap-2">
+                    <div>
+                        <label for="input-data" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Data</label>
+                        <input type="date" id="input-data" onchange="saveMetadataToStorage()" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white focus:outline-none text-slate-900 text-xs font-mono font-semibold rounded-xl px-2.5 py-3">
+                    </div>
+                    <div>
+                        <label for="input-linha" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Linha / Ret.</label>
+                        <input type="text" id="input-linha" oninput="saveMetadataToStorage()" placeholder="Ex: Linha 01" class="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white focus:outline-none text-slate-900 text-xs font-semibold rounded-xl px-2.5 py-3">
+                    </div>
+                    <div>
+                        <label for="input-identificacao" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Apontamento</label>
+                        <input type="text" id="input-identificacao" placeholder="1º Fech." class="w-full bg-slate-50 border border-slate-300 focus:border-blue-600 focus:bg-white focus:outline-none text-slate-900 text-xs font-bold rounded-xl px-2.5 py-3">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ficha Técnica da Bitola Ativa -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-4 border-t border-slate-200">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-bold">Peças / Caixa</span>
+                    <span id="spec-pecas-caixa" class="text-sm sm:text-base font-mono font-extrabold text-blue-700 tabular-nums">3 pçs</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-bold">Caixas / Pegada</span>
+                    <span id="spec-caixas-pegada" class="text-sm sm:text-base font-mono font-extrabold text-blue-700 tabular-nums">5 cxs</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-bold">Peças / Pegada</span>
+                    <span id="spec-pecas-pegada" class="text-sm sm:text-base font-mono font-extrabold text-slate-800 tabular-nums">15 pçs</span>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 font-bold">Área / Peça</span>
+                    <span id="spec-m2-peca" class="text-sm sm:text-base font-mono font-extrabold text-slate-800 tabular-nums">0,810 m²</span>
+                </div>
+                <div class="col-span-2 sm:col-span-1 bg-blue-50/70 border border-blue-200 rounded-xl px-3.5 py-2.5">
+                    <span class="block text-[10px] uppercase tracking-wider text-blue-700 font-bold">Área / Pegada</span>
+                    <span id="spec-m2-pegada" class="text-sm sm:text-base font-mono font-extrabold text-blue-800 tabular-nums">12,15 m²</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 2. LANÇAMENTO DE PRODUÇÃO (QUALIDADE A, C E QUEBRA)             -->
+        <!-- =============================================================== -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    3. Apontamento Horário (A e C em Pegadas • Quebra em Peças Soltas)
+                </h2>
+                <button type="button" onclick="resetCurrentForm()" class="text-xs font-semibold text-slate-500 hover:text-red-600 transition-colors self-start sm:self-auto cursor-pointer">
+                    Limpar campos deste lançamento
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <!-- CARD QUALIDADE A (PEGADAS) -->
+                <div class="bg-white border-2 border-emerald-200 hover:border-emerald-400 rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+                                <h3 class="font-extrabold text-base text-emerald-800 uppercase tracking-wide">Qualidade A</h3>
+                            </div>
+                            <span id="live-pct-a" class="font-mono text-sm font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-300 px-2.5 py-0.5 rounded-lg tabular-nums">
+                                0,00%
+                            </span>
+                        </div>
+
+                        <label for="input-pegadas-a" class="block text-xs font-medium text-slate-600 mb-1.5">
+                            Quantidade de <strong class="text-emerald-700">Pegadas</strong> (A)
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="input-pegadas-a" min="0" step="0.1" placeholder="0" oninput="recalculateLive()"
+                                class="w-full bg-emerald-50/30 border-2 border-slate-300 focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-600/15 focus:outline-none rounded-xl px-4 py-3 text-2xl font-mono font-extrabold text-slate-900 placeholder-slate-300 tabular-nums transition-all">
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-700 uppercase">pegadas</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 mt-2.5">
+                            <button type="button" onclick="incrementInput('input-pegadas-a', 1)" class="bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 text-xs font-bold py-2 rounded-lg border border-emerald-200 transition-all cursor-pointer">
+                                +1 Pg
+                            </button>
+                            <button type="button" onclick="incrementInput('input-pegadas-a', 5)" class="bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 text-xs font-bold py-2 rounded-lg border border-emerald-200 transition-all cursor-pointer">
+                                +5 Pg
+                            </button>
+                            <button type="button" onclick="clearSingleInput('input-pegadas-a')" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 text-xs font-semibold py-2 rounded-lg border border-slate-200 transition-all cursor-pointer">
+                                Zerar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Conversões -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                            <span class="block text-[10px] text-slate-500 uppercase font-bold">Caixas</span>
+                            <span id="live-cx-a" class="font-mono text-xs font-extrabold text-slate-800 tabular-nums">0</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                            <span class="block text-[10px] text-slate-500 uppercase font-bold">Peças</span>
+                            <span id="live-pcs-a" class="font-mono text-xs font-extrabold text-slate-800 tabular-nums">0</span>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-2">
+                            <span class="block text-[10px] text-emerald-700 uppercase font-bold">Área (m²)</span>
+                            <span id="live-m2-a" class="font-mono text-xs font-extrabold text-emerald-800 tabular-nums">0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD QUALIDADE C (PEGADAS) -->
+                <div class="bg-white border-2 border-amber-200 hover:border-amber-400 rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                <h3 class="font-extrabold text-base text-amber-800 uppercase tracking-wide">Qualidade C</h3>
+                            </div>
+                            <span id="live-pct-c" class="font-mono text-sm font-extrabold bg-amber-50 text-amber-700 border border-amber-300 px-2.5 py-0.5 rounded-lg tabular-nums">
+                                0,00%
+                            </span>
+                        </div>
+
+                        <label for="input-pegadas-c" class="block text-xs font-medium text-slate-600 mb-1.5">
+                            Quantidade de <strong class="text-amber-700">Pegadas</strong> (C)
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="input-pegadas-c" min="0" step="0.1" placeholder="0" oninput="recalculateLive()"
+                                class="w-full bg-amber-50/30 border-2 border-slate-300 focus:border-amber-600 focus:bg-white focus:ring-2 focus:ring-amber-500/15 focus:outline-none rounded-xl px-4 py-3 text-2xl font-mono font-extrabold text-slate-900 placeholder-slate-300 tabular-nums transition-all">
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-700 uppercase">pegadas</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 mt-2.5">
+                            <button type="button" onclick="incrementInput('input-pegadas-c', 1)" class="bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-800 text-xs font-bold py-2 rounded-lg border border-amber-200 transition-all cursor-pointer">
+                                +1 Pg
+                            </button>
+                            <button type="button" onclick="incrementInput('input-pegadas-c', 5)" class="bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-800 text-xs font-bold py-2 rounded-lg border border-amber-200 transition-all cursor-pointer">
+                                +5 Pg
+                            </button>
+                            <button type="button" onclick="clearSingleInput('input-pegadas-c')" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 text-xs font-semibold py-2 rounded-lg border border-slate-200 transition-all cursor-pointer">
+                                Zerar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Conversões -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                            <span class="block text-[10px] text-slate-500 uppercase font-bold">Caixas</span>
+                            <span id="live-cx-c" class="font-mono text-xs font-extrabold text-slate-800 tabular-nums">0</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                            <span class="block text-[10px] text-slate-500 uppercase font-bold">Peças</span>
+                            <span id="live-pcs-c" class="font-mono text-xs font-extrabold text-slate-800 tabular-nums">0</span>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-2">
+                            <span class="block text-[10px] text-amber-700 uppercase font-bold">Área (m²)</span>
+                            <span id="live-m2-c" class="font-mono text-xs font-extrabold text-amber-800 tabular-nums">0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARD QUEBRA (PEÇAS SOLTAS -> M²) -->
+                <div class="bg-white border-2 border-red-200 hover:border-red-400 rounded-2xl p-5 shadow-sm flex flex-col justify-between transition-all">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-red-600"></span>
+                                <h3 class="font-extrabold text-base text-red-800 uppercase tracking-wide">Quebra</h3>
+                            </div>
+                            <span id="live-pct-q" class="font-mono text-sm font-extrabold bg-red-50 text-red-700 border border-red-300 px-2.5 py-0.5 rounded-lg tabular-nums">
+                                0,00%
+                            </span>
+                        </div>
+
+                        <label for="input-pecas-q" class="block text-xs font-medium text-slate-600 mb-1.5">
+                            Quantidade de <strong class="text-red-700">Peças Quebradas</strong>
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="input-pecas-q" min="0" step="1" placeholder="0" oninput="recalculateLive()"
+                                class="w-full bg-red-50/30 border-2 border-slate-300 focus:border-red-600 focus:bg-white focus:ring-2 focus:ring-red-600/15 focus:outline-none rounded-xl px-4 py-3 text-2xl font-mono font-extrabold text-slate-900 placeholder-slate-300 tabular-nums transition-all">
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-red-700 uppercase">peças</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 mt-2.5">
+                            <button type="button" onclick="incrementInput('input-pecas-q', 1)" class="bg-red-50 hover:bg-red-100 active:scale-95 text-red-800 text-xs font-bold py-2 rounded-lg border border-red-200 transition-all cursor-pointer">
+                                +1 Pç
+                            </button>
+                            <button type="button" onclick="incrementInput('input-pecas-q', 5)" class="bg-red-50 hover:bg-red-100 active:scale-95 text-red-800 text-xs font-bold py-2 rounded-lg border border-red-200 transition-all cursor-pointer">
+                                +5 Pçs
+                            </button>
+                            <button type="button" onclick="clearSingleInput('input-pecas-q')" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-600 text-xs font-semibold py-2 rounded-lg border border-slate-200 transition-all cursor-pointer">
+                                Zerar
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Conversões (m² e caixas eq.) -->
+                    <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                            <span class="block text-[10px] text-slate-500 uppercase font-bold">Caixas Eq.</span>
+                            <span id="live-cx-q" class="font-mono text-xs font-extrabold text-slate-800 tabular-nums">0,00</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2">
+                            <span class="block text-[10px] text-slate-500 uppercase font-bold">Pegadas Eq.</span>
+                            <span id="live-pg-q" class="font-mono text-xs font-extrabold text-slate-800 tabular-nums">0,00</span>
+                        </div>
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-2">
+                            <span class="block text-[10px] text-red-700 uppercase font-bold">Área (m²)</span>
+                            <span id="live-m2-q" class="font-mono text-xs font-extrabold text-red-800 tabular-nums">0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra Visual Consolidada do Lançamento Atual -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="font-bold text-slate-700">Total deste Fechamento:</span>
+                        <span class="font-mono font-extrabold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 tabular-nums" id="live-total-m2">0,00 m²</span>
+                        <span class="font-mono font-semibold text-slate-500 tabular-nums" id="live-total-pcs">(0 peças)</span>
+                    </div>
+                    <div class="flex items-center gap-4 font-mono text-xs tabular-nums">
+                        <span class="text-emerald-700 font-semibold">A: <strong id="bar-txt-a">0,00%</strong></span>
+                        <span class="text-amber-700 font-semibold">C: <strong id="bar-txt-c">0,00%</strong></span>
+                        <span class="text-red-700 font-semibold">Quebra: <strong id="bar-txt-q">0,00%</strong></span>
+                    </div>
+                </div>
+                <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex border border-slate-200">
+                    <div id="live-bar-a" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                    <div id="live-bar-c" class="bg-amber-500 h-full transition-all duration-300" style="width: 0%"></div>
+                    <div id="live-bar-q" class="bg-red-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 3. PAINEL DE DEFEITOS (C) E MOTIVOS DE QUEBRA (COM TRAVA)       -->
+        <!-- =============================================================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            <!-- COLUNA ESQUERDA: DEFEITOS DA QUALIDADE C -->
+            <div class="bg-white border-2 border-amber-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-200">
+                        <div>
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                                </svg>
+                                Defeitos da Qualidade C
+                            </h3>
+                            <p class="text-xs text-slate-600 mt-1 tabular-nums">
+                                Total C: <strong id="def-c-ref-pcs" class="text-slate-900 font-mono">0 pçs</strong> •
+                                Saldo livre: <strong id="def-c-saldo-pcs" class="text-emerald-700 font-mono">0 pçs</strong>
+                            </p>
+                        </div>
+                        <div class="bg-amber-50 border border-amber-300 rounded-xl px-3.5 py-1.5 text-right">
+                            <span class="block text-[10px] uppercase tracking-wider text-amber-700 font-bold">% Total de C</span>
+                            <span id="def-c-header-pct" class="text-lg font-mono font-extrabold text-amber-800 tabular-nums">0,00%</span>
+                        </div>
+                    </div>
+
+                    <div id="def-c-warning" class="hidden mt-3 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="def-c-warning-text">Limite máximo de peças de C atingido!</span>
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-2 px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        <div class="col-span-6">Tipo de Defeito</div>
+                        <div class="col-span-3 text-right">Peças</div>
+                        <div class="col-span-2 text-right" title="Porcentagem proporcional dentro da % de C">% no Total</div>
+                        <div class="col-span-1"></div>
+                    </div>
+
+                    <div class="space-y-2" id="defeitos-c-list">
+                        <!-- Linhas via JS -->
+                    </div>
+
+                    <button type="button" onclick="addDefeitoRow()" class="mt-3 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-amber-300 hover:border-amber-500 hover:bg-amber-50 text-amber-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        + Adicionar Defeito do C
+                    </button>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs tabular-nums">
+                    <span class="text-slate-600 font-medium">Alocado nos defeitos:</span>
+                    <span id="def-c-sum-status" class="font-mono font-extrabold text-slate-800">0 / 0 pçs (0,00% de 0,00%)</span>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA: MOTIVOS DE QUEBRA -->
+            <div class="bg-white border-2 border-red-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-200">
+                        <div>
+                            <h3 class="text-sm font-extrabold uppercase tracking-wider text-red-800 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path>
+                                </svg>
+                                Motivos de Quebra (em m²)
+                            </h3>
+                            <p class="text-xs text-slate-600 mt-1 tabular-nums">
+                                Quebra: <strong id="quebra-ref-pcs" class="text-slate-900 font-mono">0 pçs</strong> (<strong id="quebra-ref-m2" class="text-red-700 font-mono">0,00 m²</strong>) •
+                                Saldo: <strong id="quebra-saldo-pcs" class="text-emerald-700 font-mono">0 pçs</strong>
+                            </p>
+                        </div>
+                        <div class="bg-red-50 border border-red-300 rounded-xl px-3.5 py-1.5 text-right">
+                            <span class="block text-[10px] uppercase tracking-wider text-red-700 font-bold">% Quebra Total</span>
+                            <span id="quebra-header-pct" class="text-lg font-mono font-extrabold text-red-800 tabular-nums">0,00%</span>
+                        </div>
+                    </div>
+
+                    <div id="quebra-warning" class="hidden mt-3 bg-red-50 border border-red-300 text-red-900 rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-2">
+                        <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="quebra-warning-text">Limite máximo de peças quebradas atingido!</span>
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-2 px-2 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        <div class="col-span-5">Motivo da Quebra</div>
+                        <div class="col-span-3 text-right">Peças</div>
+                        <div class="col-span-3 text-right">% / Área m²</div>
+                        <div class="col-span-1"></div>
+                    </div>
+
+                    <div class="space-y-2" id="quebra-list">
+                        <!-- Linhas via JS -->
+                    </div>
+
+                    <button type="button" onclick="addQuebraRow()" class="mt-3 w-full py-2.5 px-4 rounded-xl border-2 border-dashed border-red-300 hover:border-red-500 hover:bg-red-50 text-red-800 text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        + Adicionar Motivo de Quebra
+                    </button>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs tabular-nums">
+                    <span class="text-slate-600 font-medium">Alocado nas quebras:</span>
+                    <span id="quebra-sum-status" class="font-mono font-extrabold text-slate-800">0 / 0 pçs (0,00 m²)</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Datalists com sugestões rápidas -->
+        <datalist id="sugestoes-defeitos-c">
+            <option value="Lasca">
+            <option value="Trinca">
+            <option value="Defeito de Esmalte">
+            <option value="Calibre">
+            <option value="Empeno">
+            <option value="Mancha">
+            <option value="Canto Quebrado">
+            <option value="Risco / Arranhão">
+            <option value="Esquadro / Bitola">
+        </datalist>
+
+        <datalist id="sugestoes-motivos-quebra">
+            <option value="Queda na Linha">
+            <option value="Retífica">
+            <option value="Esquadradora">
+            <option value="Transporte / Empilhadeira">
+            <option value="Trinca Térmica">
+            <option value="Forno / Saída">
+            <option value="Embaladora">
+        </datalist>
+
+        <!-- BARRA DE AÇÃO PARA REGISTRAR FECHAMENTO NO TURNO -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white border-2 border-blue-200 rounded-2xl p-4 shadow-sm">
+            <div class="text-xs text-slate-600">
+                <span class="font-extrabold text-slate-900">Conferiu os valores?</span> Ao salvar, o apontamento entra imediatamente no relatório do <strong id="label-turno-destino" class="text-blue-700">TURNO A</strong> e atualiza o acumulado.
+            </div>
+            <button type="button" onclick="registrarFechamento()" id="btn-registrar-principal" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-extrabold text-sm tracking-wide shadow-md shadow-blue-600/20 transition-all flex items-center justify-center gap-2.5 cursor-pointer shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                </svg>
+                <span id="btn-registrar-texto">REGISTRAR QUALIDADE NO TURNO A</span>
+            </button>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- 4. RELATÓRIO EM TEMPO REAL POR TURNO (TURNOS A, B E C)          -->
+        <!-- =============================================================== -->
+        <section class="space-y-5 pt-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-300 pb-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Relatório em Tempo Real por Turno (Turnos A, B e C)
+                    </h2>
+                    <p class="text-xs text-slate-600">
+                        Ao completar <strong>4 fechamentos</strong> em um turno, o quadro de <strong>Resultado Consolidado do Turno</strong> é gerado automaticamente abaixo.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="copyAllTurnosWhatsAppReport()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                        Copiar Relatório Geral (WhatsApp)
+                    </button>
+                    <button type="button" onclick="openResetConfirmModal('ALL')" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-red-50 hover:text-red-700 hover:border-red-300 border border-slate-300 text-slate-700 font-bold text-xs transition-all cursor-pointer">
+                        Iniciar Novo Dia / Limpar Turnos
+                    </button>
+                </div>
+            </div>
+
+            <!-- CONTAINER DOS 3 TURNOS EMPILHADOS -->
+            <div id="turnos-report-container" class="space-y-6">
+                <!-- Renderizado dinamicamente via JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: CADASTRAR NOVA BITOLA                                        -->
+    <!-- =================================================================== -->
+    <div id="modal-nova-bitola" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-slate-900">Cadastrar Nova Bitola</h3>
+                <button type="button" onclick="closeBitolaModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Nome / Formato da Bitola (Ex: 45x120 ou 60x60)</label>
+                    <input type="text" id="new-bitola-nome" placeholder="Ex: 60x60" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 font-bold focus:border-blue-600 focus:bg-white focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Largura (cm)</label>
+                        <input type="number" id="new-bitola-larg" step="0.1" oninput="previewNewBitolaArea()" placeholder="Ex: 60" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 font-mono font-bold focus:border-blue-600 focus:bg-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Comprimento (cm)</label>
+                        <input type="number" id="new-bitola-comp" step="0.1" oninput="previewNewBitolaArea()" placeholder="Ex: 60" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 font-mono font-bold focus:border-blue-600 focus:bg-white focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Peças por Caixa</label>
+                        <input type="number" id="new-bitola-pcs-cx" min="1" step="1" oninput="previewNewBitolaArea()" placeholder="Ex: 4" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 font-mono font-bold focus:border-blue-600 focus:bg-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Caixas por Pegada</label>
+                        <input type="number" id="new-bitola-cxs-pg" min="1" step="1" oninput="previewNewBitolaArea()" placeholder="Ex: 4" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 font-mono font-bold focus:border-blue-600 focus:bg-white focus:outline-none">
+                    </div>
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex items-center justify-between text-blue-900 font-mono">
+                    <span>Área calculada por peça:</span>
+                    <strong id="preview-new-bitola-m2">0,0000 m²</strong>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+                <button type="button" onclick="closeBitolaModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="saveNewBitola()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+                    Salvar Bitola
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: CONFIRMAÇÃO DE LIMPEZA (SEM ALERT/CONFIRM NATIVO)            -->
+    <!-- =================================================================== -->
+    <div id="modal-confirm-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 id="confirm-modal-title" class="text-base font-extrabold text-slate-900">Limpar Todos os Turnos?</h3>
+            <p id="confirm-modal-desc" class="text-xs text-slate-600 leading-relaxed">
+                Isso apagará todos os fechamentos registrados nos <strong>Turnos A, B e C</strong>. Esta ação não pode ser desfeita.
+            </p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" onclick="executeConfirmedClear()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer">
+                    Sim, Limpar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL INICIAL: AMBIENTE DE TESTE                                    -->
+    <!-- =================================================================== -->
+    <div id="modal-ambiente-teste" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4">
+        <div class="bg-white border-2 border-amber-400 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl text-center space-y-5">
+            <div class="w-16 h-16 rounded-2xl bg-amber-100 border border-amber-300 text-amber-600 flex items-center justify-center mx-auto shadow-xs">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+
+            <div class="space-y-2">
+                <span class="inline-block text-[11px] font-extrabold uppercase tracking-widest text-amber-800 bg-amber-100 border border-amber-300 px-3 py-0.5 rounded-full">
+                    Aviso Importante
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                    AMBIENTE DE TESTE
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Esta versão é um <strong>ambiente de testes</strong> destinado à validação de cálculos, apontamentos e layout do sistema <strong>Fechamento de Qualidade do Produto</strong>.
+                </p>
+            </div>
+
+            <button type="button" onclick="closeAmbienteTesteModal()" class="w-full py-3.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-extrabold text-sm tracking-wide shadow-md shadow-blue-600/25 transition-all cursor-pointer">
+                Entendi, acessar o sistema
+            </button>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- NOTIFICAÇÃO FLUTUANTE (TOAST)                                       -->
+    <!-- =================================================================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-bold">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span id="toast-msg">Operação realizada!</span>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- RODAPÉ                                                              -->
+    <!-- =================================================================== -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-10">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Fechamento de Qualidade do Produto • Controle Industrial</span>
+            <span>Desenvolvido por <strong class="text-slate-800 font-bold">SERGIO PERDONA MACHADO</strong></span>
+        </div>
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- LÓGICA JAVASCRIPT COMPLETA                                          -->
+    <!-- =================================================================== -->
+    <script>
+        const STORAGE_KEY_RECORDS = 'fq_produto_records_gh_v1';
+        const STORAGE_KEY_BITOLAS = 'fq_produto_bitolas_gh_v1';
+        const STORAGE_KEY_META = 'fq_produto_meta_gh_v1';
+
+        /**
+         * Bitolas iniciais pré-cadastradas conforme especificações
+         */
+        const DEFAULT_BITOLAS = {
+            '90x90': {
+                id: '90x90',
+                label: '90x90',
+                pecasPorCaixa: 3,
+                caixasPorPegada: 5,
+                areaPecaM2: 0.90 * 0.90 // 0.81 m²
+            },
+            '32.5x59': {
+                id: '32.5x59',
+                label: '32,5x59',
+                pecasPorCaixa: 12,
+                caixasPorPegada: 2,
+                areaPecaM2: 0.325 * 0.59 // 0.19175 m²
+            }
+        };
+
+        let bitolasMap = {};
+        let selectedTurno = 'A';
+        let turnoRecords = { A: [], B: [], C: [] };
+        let pendingClearTarget = 'ALL';
+        let storageAvailable = true;
+
+        /**
+         * Formatação numérica brasileira
+         */
+        function fmt(num, decimals = 2) {
+            const val = Number.isFinite(num) ? num : 0;
+            return val.toLocaleString('pt-BR', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        /**
+         * Verifica e atualiza status de armazenamento seguro
+         */
+        function updateStorageBadge(ok) {
+            storageAvailable = ok;
+            const badge = document.getElementById('storage-status-badge');
+            if (!badge) return;
+            if (ok) {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg';
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Salvamento ativo';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg';
+                badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Modo sessão (use Backup)';
+            }
+        }
+
+        /**
+         * Carrega dados do localStorage com proteção contra SecurityError
+         */
+        function loadStateFromStorage() {
+            try {
+                const savedBitolas = localStorage.getItem(STORAGE_KEY_BITOLAS);
+                bitolasMap = savedBitolas ? { ...DEFAULT_BITOLAS, ...JSON.parse(savedBitolas) } : { ...DEFAULT_BITOLAS };
+
+                const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+                if (savedRecords) {
+                    const parsed = JSON.parse(savedRecords);
+                    turnoRecords = {
+                        A: Array.isArray(parsed.A) ? parsed.A : [],
+                        B: Array.isArray(parsed.B) ? parsed.B : [],
+                        C: Array.isArray(parsed.C) ? parsed.C : []
+                    };
+                }
+                updateStorageBadge(true);
+            } catch (e) {
+                bitolasMap = { ...DEFAULT_BITOLAS };
+                updateStorageBadge(false);
+            }
+        }
+
+        /**
+         * Salva dados no localStorage com proteção try/catch
+         */
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_BITOLAS, JSON.stringify(bitolasMap));
+                localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(turnoRecords));
+                updateStorageBadge(true);
+            } catch (e) {
+                updateStorageBadge(false);
+            }
+        }
+
+        /**
+         * Salva Data e Linha/Retífica no localStorage
+         */
+        function saveMetadataToStorage() {
+            try {
+                const meta = {
+                    data: document.getElementById('input-data').value,
+                    linha: document.getElementById('input-linha').value
+                };
+                localStorage.setItem(STORAGE_KEY_META, JSON.stringify(meta));
+            } catch (e) {
+                // ignora se sandboxed
+            }
+        }
+
+        /**
+         * Carrega Data e Linha/Retífica salvos
+         */
+        function loadMetadataFromStorage() {
+            const todayStr = new Date().toISOString().split('T')[0];
+            try {
+                const savedMeta = localStorage.getItem(STORAGE_KEY_META);
+                if (savedMeta) {
+                    const meta = JSON.parse(savedMeta);
+                    document.getElementById('input-data').value = meta.data || todayStr;
+                    document.getElementById('input-linha').value = meta.linha || '';
+                    return;
+                }
+            } catch (e) {
+                // fallback
+            }
+            document.getElementById('input-data').value = todayStr;
+        }
+
+        /**
+         * Exportar Backup Completo em JSON
+         */
+        function exportBackupJSON() {
+            const backupPayload = {
+                app: 'Fechamento de Qualidade do Produto',
+                exportedAt: new Date().toISOString(),
+                data: document.getElementById('input-data').value,
+                linha: document.getElementById('input-linha').value,
+                bitolasMap,
+                turnoRecords
+            };
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = document.getElementById('input-data').value || 'backup';
+            a.href = url;
+            a.download = `fechamento-qualidade-${dateTag}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Arquivo de backup exportado com sucesso!', 'bg-blue-600');
+        }
+
+        /**
+         * Restaurar Backup JSON
+         */
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !parsed.turnoRecords) {
+                        throw new Error('Formato inválido');
+                    }
+                    bitolasMap = parsed.bitolasMap ? { ...DEFAULT_BITOLAS, ...parsed.bitolasMap } : { ...DEFAULT_BITOLAS };
+                    turnoRecords = {
+                        A: Array.isArray(parsed.turnoRecords.A) ? parsed.turnoRecords.A : [],
+                        B: Array.isArray(parsed.turnoRecords.B) ? parsed.turnoRecords.B : [],
+                        C: Array.isArray(parsed.turnoRecords.C) ? parsed.turnoRecords.C : []
+                    };
+                    if (parsed.data) document.getElementById('input-data').value = parsed.data;
+                    if (typeof parsed.linha === 'string') document.getElementById('input-linha').value = parsed.linha;
+
+                    saveStateToStorage();
+                    saveMetadataToStorage();
+                    populateBitolaSelect();
+                    selectTurno(selectedTurno);
+                    renderAllTurnosReport();
+                    showToast('Backup restaurado com sucesso!', 'bg-emerald-600');
+                } catch (err) {
+                    showToast('Erro ao ler o arquivo de backup JSON.', 'bg-red-600');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * Fecha o modal inicial de Ambiente de Teste
+         */
+        function closeAmbienteTesteModal() {
+            const modal = document.getElementById('modal-ambiente-teste');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        /**
+         * Preenche o dropdown de bitolas
+         */
+        function populateBitolaSelect(selectIdToKeep = null) {
+            const select = document.getElementById('bitola-select');
+            const currentVal = selectIdToKeep || select.value || '90x90';
+            select.innerHTML = '';
+
+            Object.values(bitolasMap).forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b.id;
+                opt.textContent = `${b.label} (${b.pecasPorCaixa} pçs/cx • ${b.caixasPorPegada} cxs/pg)`;
+                select.appendChild(opt);
+            });
+
+            if (bitolasMap[currentVal]) {
+                select.value = currentVal;
+            }
+            handleBitolaChange();
+        }
+
+        /**
+         * Retorna a bitola ativa no momento
+         */
+        function getActiveBitola() {
+            const id = document.getElementById('bitola-select').value;
+            return bitolasMap[id] || bitolasMap['90x90'];
+        }
+
+        /**
+         * Atualiza a ficha técnica da bitola selecionada
+         */
+        function handleBitolaChange() {
+            const b = getActiveBitola();
+            const pecasPorPegada = b.pecasPorCaixa * b.caixasPorPegada;
+            const m2PorPegada = pecasPorPegada * b.areaPecaM2;
+
+            document.getElementById('spec-pecas-caixa').textContent = `${b.pecasPorCaixa} pçs`;
+            document.getElementById('spec-caixas-pegada').textContent = `${b.caixasPorPegada} cxs`;
+            document.getElementById('spec-pecas-pegada').textContent = `${pecasPorPegada} pçs`;
+            document.getElementById('spec-m2-peca').textContent = `${fmt(b.areaPecaM2, 5)} m²`;
+            document.getElementById('spec-m2-pegada').textContent = `${fmt(m2PorPegada, 2)} m²`;
+
+            recalculateLive();
+        }
+
+        /**
+         * Seleciona o Turno (A, B ou C)
+         */
+        function selectTurno(turno) {
+            selectedTurno = turno;
+            ['A', 'B', 'C'].forEach(t => {
+                const btn = document.getElementById(`btn-turno-${t}`);
+                const count = turnoRecords[t].length;
+                const badge = document.getElementById(`badge-count-${t}`);
+                badge.textContent = `${count}/4 reg.`;
+
+                if (t === turno) {
+                    btn.className = 'rounded-xl py-2.5 px-2 border-2 border-blue-600 bg-blue-50 text-blue-800 font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center shadow-xs cursor-pointer';
+                } else if (count >= 4) {
+                    btn.className = 'rounded-xl py-2.5 px-2 border-2 border-emerald-300 bg-emerald-50/60 text-emerald-800 font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center cursor-pointer';
+                } else {
+                    btn.className = 'rounded-xl py-2.5 px-2 border-2 border-slate-200 bg-slate-50 hover:border-slate-300 text-slate-600 font-bold text-xs sm:text-sm transition-all flex flex-col items-center justify-center cursor-pointer';
+                }
+            });
+
+            const nextNum = turnoRecords[turno].length + 1;
+            document.getElementById('input-identificacao').value = nextNum <= 4 ? `${nextNum}º Fech.` : 'Turno Completo';
+            document.getElementById('label-turno-destino').textContent = `TURNO ${turno}`;
+            document.getElementById('btn-registrar-texto').textContent = `REGISTRAR QUALIDADE NO TURNO ${turno}`;
+        }
+
+        /**
+         * Botões de incremento rápido (+1 / +5) e zerar
+         */
+        function incrementInput(inputId, delta) {
+            const el = document.getElementById(inputId);
+            const current = parseFloat(el.value) || 0;
+            el.value = Math.max(0, +(current + delta).toFixed(2));
+            recalculateLive();
+        }
+
+        function clearSingleInput(inputId) {
+            document.getElementById(inputId).value = '';
+            recalculateLive();
+        }
+
+        /**
+         * Adiciona uma linha de Defeito da Qualidade C
+         */
+        function addDefeitoRow(nome = '', pecas = '') {
+            const container = document.getElementById('defeitos-c-list');
+            const row = document.createElement('div');
+            row.className = 'defeito-c-row grid grid-cols-12 gap-2 items-center bg-slate-50 border border-slate-200 rounded-xl p-2';
+            row.innerHTML = `
+                <div class="col-span-6">
+                    <input type="text" list="sugestoes-defeitos-c" value="${nome}" placeholder="Ex: Lasca, Trinca..." oninput="recalculateLive()"
+                        class="def-name w-full bg-white border border-slate-300 focus:border-amber-500 focus:outline-none rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400">
+                </div>
+                <div class="col-span-3">
+                    <input type="number" min="0" step="1" value="${pecas}" placeholder="0 pçs" oninput="enforceDefectCap(this)"
+                        class="def-pcs w-full bg-white border border-slate-300 focus:border-amber-500 focus:outline-none rounded-lg px-2 py-2 text-xs font-mono font-bold text-right text-slate-900 tabular-nums">
+                </div>
+                <div class="col-span-2 text-right font-mono leading-tight tabular-nums">
+                    <span class="def-pct-total block text-xs font-extrabold text-amber-700">0,00%</span>
+                    <span class="def-pct-rel block text-[9px] text-slate-500">(0% de C)</span>
+                </div>
+                <div class="col-span-1 flex justify-end">
+                    <button type="button" onclick="removeDynamicRow(this, 'defeitos-c-list')" title="Remover" class="text-slate-400 hover:text-red-600 p-1 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            container.appendChild(row);
+            recalculateLive();
+        }
+
+        /**
+         * Adiciona uma linha de Motivo de Quebra
+         */
+        function addQuebraRow(nome = '', pecas = '') {
+            const container = document.getElementById('quebra-list');
+            const row = document.createElement('div');
+            row.className = 'quebra-row grid grid-cols-12 gap-2 items-center bg-slate-50 border border-slate-200 rounded-xl p-2';
+            row.innerHTML = `
+                <div class="col-span-5">
+                    <input type="text" list="sugestoes-motivos-quebra" value="${nome}" placeholder="Ex: Retífica, Linha..." oninput="recalculateLive()"
+                        class="q-name w-full bg-white border border-slate-300 focus:border-red-500 focus:outline-none rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-900 placeholder-slate-400">
+                </div>
+                <div class="col-span-3">
+                    <input type="number" min="0" step="1" value="${pecas}" placeholder="0 pçs" oninput="enforceQuebraCap(this)"
+                        class="q-pcs w-full bg-white border border-slate-300 focus:border-red-500 focus:outline-none rounded-lg px-2 py-2 text-xs font-mono font-bold text-right text-slate-900 tabular-nums">
+                </div>
+                <div class="col-span-3 text-right font-mono leading-tight tabular-nums">
+                    <span class="q-pct-total block text-xs font-extrabold text-red-700">0,00%</span>
+                    <span class="q-m2 block text-[10px] font-semibold text-slate-500">0,00 m²</span>
+                </div>
+                <div class="col-span-1 flex justify-end">
+                    <button type="button" onclick="removeDynamicRow(this, 'quebra-list')" title="Remover" class="text-slate-400 hover:text-red-600 p-1 transition-colors cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            container.appendChild(row);
+            recalculateLive();
+        }
+
+        function removeDynamicRow(btn, listId) {
+            const list = document.getElementById(listId);
+            if (list.children.length > 1) {
+                btn.closest('.grid').remove();
+            } else {
+                const row = btn.closest('.grid');
+                row.querySelectorAll('input').forEach(inp => inp.value = '');
+            }
+            recalculateLive();
+        }
+
+        /**
+         * Trava rigorosa nos Defeitos do C
+         */
+        function enforceDefectCap(changedInput) {
+            const b = getActiveBitola();
+            const pecasPorPegada = b.pecasPorCaixa * b.caixasPorPegada;
+            const pegadasC = Math.max(0, parseFloat(document.getElementById('input-pegadas-c').value) || 0);
+            const maxPecasC = Math.round(pegadasC * pecasPorPegada);
+
+            const allInputs = Array.from(document.querySelectorAll('.def-pcs'));
+            let otherSum = 0;
+            allInputs.forEach(inp => {
+                if (inp !== changedInput) {
+                    otherSum += Math.max(0, parseInt(inp.value, 10) || 0);
+                }
+            });
+
+            const maxAllowedForThis = Math.max(0, maxPecasC - otherSum);
+            const typedVal = Math.max(0, parseInt(changedInput.value, 10) || 0);
+
+            const warnBox = document.getElementById('def-c-warning');
+            const warnText = document.getElementById('def-c-warning-text');
+
+            if (typedVal > maxAllowedForThis) {
+                changedInput.value = maxAllowedForThis > 0 ? maxAllowedForThis : '';
+                warnText.textContent = maxPecasC === 0
+                    ? 'Informe primeiro a quantidade de Pegadas em Qualidade C!'
+                    : `Limite atingido! O total de defeitos não pode ultrapassar ${maxPecasC} peças de C.`;
+                warnBox.classList.remove('hidden');
+            } else {
+                warnBox.classList.add('hidden');
+            }
+
+            recalculateLive();
+        }
+
+        /**
+         * Trava rigorosa nos Motivos de Quebra
+         */
+        function enforceQuebraCap(changedInput) {
+            const maxPecasQ = Math.max(0, parseInt(document.getElementById('input-pecas-q').value, 10) || 0);
+
+            const allInputs = Array.from(document.querySelectorAll('.q-pcs'));
+            let otherSum = 0;
+            allInputs.forEach(inp => {
+                if (inp !== changedInput) {
+                    otherSum += Math.max(0, parseInt(inp.value, 10) || 0);
+                }
+            });
+
+            const maxAllowedForThis = Math.max(0, maxPecasQ - otherSum);
+            const typedVal = Math.max(0, parseInt(changedInput.value, 10) || 0);
+
+            const warnBox = document.getElementById('quebra-warning');
+            const warnText = document.getElementById('quebra-warning-text');
+
+            if (typedVal > maxAllowedForThis) {
+                changedInput.value = maxAllowedForThis > 0 ? maxAllowedForThis : '';
+                warnText.textContent = maxPecasQ === 0
+                    ? 'Informe primeiro a quantidade de Peças Quebradas!'
+                    : `Limite atingido! A soma dos motivos não pode ultrapassar ${maxPecasQ} peças quebradas.`;
+                warnBox.classList.remove('hidden');
+            } else {
+                warnBox.classList.add('hidden');
+            }
+
+            recalculateLive();
+        }
+
+        /**
+         * Recalcula todos os indicadores em tempo real
+         */
+        function recalculateLive() {
+            const b = getActiveBitola();
+            const pecasPorCaixa = b.pecasPorCaixa;
+            const caixasPorPegada = b.caixasPorPegada;
+            const pecasPorPegada = pecasPorCaixa * caixasPorPegada;
+            const areaPeca = b.areaPecaM2;
+
+            const pegadasA = Math.max(0, parseFloat(document.getElementById('input-pegadas-a').value) || 0);
+            const pegadasC = Math.max(0, parseFloat(document.getElementById('input-pegadas-c').value) || 0);
+            const pecasQ = Math.max(0, parseInt(document.getElementById('input-pecas-q').value, 10) || 0);
+
+            const caixasA = pegadasA * caixasPorPegada;
+            const pecasA = Math.round(pegadasA * pecasPorPegada);
+            const m2A = (pegadasA * pecasPorPegada) * areaPeca;
+
+            const caixasC = pegadasC * caixasPorPegada;
+            const pecasC = Math.round(pegadasC * pecasPorPegada);
+            const m2C = (pegadasC * pecasPorPegada) * areaPeca;
+
+            const caixasQ = pecasQ / pecasPorCaixa;
+            const pegadasQ = pecasQ / pecasPorPegada;
+            const m2Q = pecasQ * areaPeca;
+
+            const totalM2 = m2A + m2C + m2Q;
+            const totalPecas = (pegadasA * pecasPorPegada) + (pegadasC * pecasPorPegada) + pecasQ;
+
+            const pctA = totalM2 > 0 ? (m2A / totalM2) * 100 : 0;
+            const pctC = totalM2 > 0 ? (m2C / totalM2) * 100 : 0;
+            const pctQ = totalM2 > 0 ? (m2Q / totalM2) * 100 : 0;
+
+            document.getElementById('live-pct-a').textContent = `${fmt(pctA, 2)}%`;
+            document.getElementById('live-cx-a').textContent = fmt(caixasA, caixasA % 1 === 0 ? 0 : 1);
+            document.getElementById('live-pcs-a').textContent = fmt(pecasA, 0);
+            document.getElementById('live-m2-a').textContent = fmt(m2A, 2);
+
+            document.getElementById('live-pct-c').textContent = `${fmt(pctC, 2)}%`;
+            document.getElementById('live-cx-c').textContent = fmt(caixasC, caixasC % 1 === 0 ? 0 : 1);
+            document.getElementById('live-pcs-c').textContent = fmt(pecasC, 0);
+            document.getElementById('live-m2-c').textContent = fmt(m2C, 2);
+
+            document.getElementById('live-pct-q').textContent = `${fmt(pctQ, 2)}%`;
+            document.getElementById('live-cx-q').textContent = fmt(caixasQ, 2);
+            document.getElementById('live-pg-q').textContent = fmt(pegadasQ, 2);
+            document.getElementById('live-m2-q').textContent = fmt(m2Q, 2);
+
+            document.getElementById('live-total-m2').textContent = `${fmt(totalM2, 2)} m²`;
+            document.getElementById('live-total-pcs').textContent = `(${fmt(totalPecas, 0)} peças)`;
+            document.getElementById('bar-txt-a').textContent = `${fmt(pctA, 2)}%`;
+            document.getElementById('bar-txt-c').textContent = `${fmt(pctC, 2)}%`;
+            document.getElementById('bar-txt-q').textContent = `${fmt(pctQ, 2)}%`;
+            document.getElementById('live-bar-a').style.width = `${pctA}%`;
+            document.getElementById('live-bar-c').style.width = `${pctC}%`;
+            document.getElementById('live-bar-q').style.width = `${pctQ}%`;
+
+            // Defeitos do C (proporcional dentro da % total de C)
+            const defRows = document.querySelectorAll('.defeito-c-row');
+            let runningDefSum = 0;
+
+            defRows.forEach(r => {
+                const inp = r.querySelector('.def-pcs');
+                let val = Math.max(0, parseInt(inp.value, 10) || 0);
+                if (runningDefSum + val > pecasC) {
+                    val = Math.max(0, pecasC - runningDefSum);
+                    inp.value = val > 0 ? val : '';
+                }
+                runningDefSum += val;
+            });
+
+            let somaPctDentroTotalC = 0;
+            defRows.forEach(r => {
+                const p = Math.max(0, parseInt(r.querySelector('.def-pcs').value, 10) || 0);
+                const pctDentroTotal = (pecasC > 0 && pctC > 0) ? (p / pecasC) * pctC : 0;
+                const pctRelativoC = pecasC > 0 ? (p / pecasC) * 100 : 0;
+                somaPctDentroTotalC += pctDentroTotal;
+
+                r.querySelector('.def-pct-total').textContent = `${fmt(pctDentroTotal, 2)}%`;
+                r.querySelector('.def-pct-rel').textContent = `(${fmt(pctRelativoC, 0)}% de C)`;
+            });
+
+            const saldoC = Math.max(0, pecasC - runningDefSum);
+            document.getElementById('def-c-header-pct').textContent = `${fmt(pctC, 2)}%`;
+            document.getElementById('def-c-ref-pcs').textContent = `${pecasC} pçs`;
+            document.getElementById('def-c-saldo-pcs').textContent = `${saldoC} pçs`;
+            document.getElementById('def-c-saldo-pcs').className = saldoC === 0 && pecasC > 0
+                ? 'text-amber-700 font-mono font-extrabold'
+                : 'text-emerald-700 font-mono font-extrabold';
+            document.getElementById('def-c-sum-status').textContent =
+                `${runningDefSum} / ${pecasC} pçs (${fmt(somaPctDentroTotalC, 2)}% de ${fmt(pctC, 2)}%)`;
+
+            // Motivos de Quebra (em m² e % dentro da % total de Quebra)
+            const qRows = document.querySelectorAll('.quebra-row');
+            let runningQuebraSum = 0;
+
+            qRows.forEach(r => {
+                const inp = r.querySelector('.q-pcs');
+                let val = Math.max(0, parseInt(inp.value, 10) || 0);
+                if (runningQuebraSum + val > pecasQ) {
+                    val = Math.max(0, pecasQ - runningQuebraSum);
+                    inp.value = val > 0 ? val : '';
+                }
+                runningQuebraSum += val;
+            });
+
+            qRows.forEach(r => {
+                const p = Math.max(0, parseInt(r.querySelector('.q-pcs').value, 10) || 0);
+                const pctDentroQuebraTotal = (pecasQ > 0 && pctQ > 0) ? (p / pecasQ) * pctQ : 0;
+                const itemM2 = p * areaPeca;
+
+                r.querySelector('.q-pct-total').textContent = `${fmt(pctDentroQuebraTotal, 2)}%`;
+                r.querySelector('.q-m2').textContent = `${fmt(itemM2, 2)} m²`;
+            });
+
+            const saldoQ = Math.max(0, pecasQ - runningQuebraSum);
+            document.getElementById('quebra-header-pct').textContent = `${fmt(pctQ, 2)}%`;
+            document.getElementById('quebra-ref-pcs').textContent = `${pecasQ} pçs`;
+            document.getElementById('quebra-ref-m2').textContent = `${fmt(m2Q, 2)} m²`;
+            document.getElementById('quebra-saldo-pcs').textContent = `${saldoQ} pçs`;
+            document.getElementById('quebra-saldo-pcs').className = saldoQ === 0 && pecasQ > 0
+                ? 'text-red-700 font-mono font-extrabold'
+                : 'text-emerald-700 font-mono font-extrabold';
+            document.getElementById('quebra-sum-status').textContent =
+                `${runningQuebraSum} / ${pecasQ} pçs (${fmt(runningQuebraSum * areaPeca, 2)} m²)`;
+        }
+
+        /**
+         * Registra o fechamento atual no Turno selecionado (limite de 4 por turno)
+         */
+        function registrarFechamento() {
+            if (turnoRecords[selectedTurno].length >= 4) {
+                showToast(`O Turno ${selectedTurno} já possui os 4 fechamentos completos!`, 'bg-amber-600');
+                return;
+            }
+
+            const b = getActiveBitola();
+            const pecasPorCaixa = b.pecasPorCaixa;
+            const caixasPorPegada = b.caixasPorPegada;
+            const pecasPorPegada = pecasPorCaixa * caixasPorPegada;
+            const areaPeca = b.areaPecaM2;
+
+            const pegadasA = Math.max(0, parseFloat(document.getElementById('input-pegadas-a').value) || 0);
+            const pegadasC = Math.max(0, parseFloat(document.getElementById('input-pegadas-c').value) || 0);
+            const pecasQ = Math.max(0, parseInt(document.getElementById('input-pecas-q').value, 10) || 0);
+
+            if (pegadasA === 0 && pegadasC === 0 && pecasQ === 0) {
+                showToast('Informe ao menos uma quantidade em Qualidade A, C ou Quebra!', 'bg-red-600');
+                return;
+            }
+
+            const pecasA = Math.round(pegadasA * pecasPorPegada);
+            const m2A = (pegadasA * pecasPorPegada) * areaPeca;
+
+            const pecasC = Math.round(pegadasC * pecasPorPegada);
+            const m2C = (pegadasC * pecasPorPegada) * areaPeca;
+
+            const m2Q = pecasQ * areaPeca;
+
+            const totalM2 = m2A + m2C + m2Q;
+            const totalPecas = (pegadasA * pecasPorPegada) + (pegadasC * pecasPorPegada) + pecasQ;
+
+            const pctA = totalM2 > 0 ? (m2A / totalM2) * 100 : 0;
+            const pctC = totalM2 > 0 ? (m2C / totalM2) * 100 : 0;
+            const pctQ = totalM2 > 0 ? (m2Q / totalM2) * 100 : 0;
+
+            const defMap = {};
+            document.querySelectorAll('.defeito-c-row').forEach(r => {
+                const rawName = r.querySelector('.def-name').value.trim();
+                const pcs = Math.max(0, parseInt(r.querySelector('.def-pcs').value, 10) || 0);
+                if (rawName && pcs > 0) {
+                    defMap[rawName] = (defMap[rawName] || 0) + pcs;
+                }
+            });
+            const defeitosCArray = Object.entries(defMap)
+                .map(([nome, pcs]) => ({
+                    nome,
+                    pcs,
+                    m2: pcs * areaPeca,
+                    pctNoTotal: (pecasC > 0 && pctC > 0) ? (pcs / pecasC) * pctC : 0,
+                    pctRelativoC: pecasC > 0 ? (pcs / pecasC) * 100 : 0
+                }))
+                .sort((a, b) => b.pcs - a.pcs);
+
+            const quebraMap = {};
+            document.querySelectorAll('.quebra-row').forEach(r => {
+                const rawName = r.querySelector('.q-name').value.trim();
+                const pcs = Math.max(0, parseInt(r.querySelector('.q-pcs').value, 10) || 0);
+                if (rawName && pcs > 0) {
+                    quebraMap[rawName] = (quebraMap[rawName] || 0) + pcs;
+                }
+            });
+            const motivosQuebraArray = Object.entries(quebraMap)
+                .map(([nome, pcs]) => ({
+                    nome,
+                    pcs,
+                    m2: pcs * areaPeca,
+                    pctNoTotal: (pecasQ > 0 && pctQ > 0) ? (pcs / pecasQ) * pctQ : 0,
+                    pctRelativoQ: pecasQ > 0 ? (pcs / pecasQ) * 100 : 0
+                }))
+                .sort((a, b) => b.pcs - a.pcs);
+
+            const now = new Date();
+            const horaStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            const dataVal = document.getElementById('input-data').value || now.toISOString().split('T')[0];
+            const linhaVal = document.getElementById('input-linha').value.trim();
+            const identVal = document.getElementById('input-identificacao').value.trim() || `${turnoRecords[selectedTurno].length + 1}º Fechamento`;
+
+            const record = {
+                id: Date.now(),
+                turno: selectedTurno,
+                identificacao: identVal,
+                linha: linhaVal,
+                data: dataVal,
+                hora: horaStr,
+                bitolaId: b.id,
+                bitolaLabel: b.label,
+                pegadasA,
+                pecasA,
+                m2A,
+                pctA,
+                pegadasC,
+                pecasC,
+                m2C,
+                pctC,
+                pecasQ,
+                m2Q,
+                pctQ,
+                totalM2,
+                totalPecas,
+                defeitosC: defeitosCArray,
+                motivosQuebra: motivosQuebraArray
+            };
+
+            turnoRecords[selectedTurno].push(record);
+            saveStateToStorage();
+
+            selectTurno(selectedTurno);
+            renderAllTurnosReport();
+            resetCurrentForm();
+
+            const countNow = turnoRecords[selectedTurno].length;
+            if (countNow === 4) {
+                showToast(`4º Fechamento salvo! Fechamento Consolidado do Turno ${selectedTurno} gerado!`, 'bg-blue-700');
+            } else {
+                showToast(`Fechamento registrado no Turno ${selectedTurno} (${countNow}/4)!`, 'bg-emerald-600');
+            }
+        }
+
+        /**
+         * Limpa o formulário de apontamento atual
+         */
+        function resetCurrentForm() {
+            document.getElementById('input-pegadas-a').value = '';
+            document.getElementById('input-pegadas-c').value = '';
+            document.getElementById('input-pecas-q').value = '';
+
+            document.getElementById('defeitos-c-list').innerHTML = '';
+            document.getElementById('quebra-list').innerHTML = '';
+            document.getElementById('def-c-warning').classList.add('hidden');
+            document.getElementById('quebra-warning').classList.add('hidden');
+
+            addDefeitoRow();
+            addQuebraRow();
+            recalculateLive();
+        }
+
+        /**
+         * Exclui um registro individual
+         */
+        function deleteRecord(turno, recordId) {
+            turnoRecords[turno] = turnoRecords[turno].filter(r => r.id !== recordId);
+            saveStateToStorage();
+            selectTurno(selectedTurno);
+            renderAllTurnosReport();
+            showToast(`Apontamento excluído do Turno ${turno}.`, 'bg-slate-700');
+        }
+
+        /**
+         * Renderiza os 3 turnos empilhados (Turno A, Turno B, Turno C)
+         */
+        function renderAllTurnosReport() {
+            const container = document.getElementById('turnos-report-container');
+            container.innerHTML = '';
+
+            ['A', 'B', 'C'].forEach(turno => {
+                const records = turnoRecords[turno];
+                const isComplete = records.length >= 4;
+
+                const card = document.createElement('div');
+                card.className = `bg-white border-2 ${isComplete ? 'border-emerald-400' : 'border-slate-200'} rounded-2xl overflow-hidden shadow-sm`;
+
+                const headerHtml = `
+                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg text-xs font-extrabold tracking-wider uppercase ${
+                                turno === 'A' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
+                                turno === 'B' ? 'bg-indigo-100 text-indigo-800 border border-indigo-200' :
+                                'bg-sky-100 text-sky-800 border border-sky-200'
+                            }">
+                                TURNO ${turno}
+                            </span>
+                            <span class="text-xs font-mono font-bold text-slate-600 tabular-nums">
+                                ${records.length} de 4 fechamentos
+                            </span>
+                            ${isComplete
+                                ? `<span class="inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                                    ✓ Turno Fechado
+                                   </span>`
+                                : `<span class="hidden sm:inline text-xs text-slate-400">Faltam ${4 - records.length} para fechamento automático</span>`
+                            }
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            ${records.length > 0 ? `
+                                <button type="button" onclick="copySingleTurnoWhatsApp('${turno}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold transition-colors cursor-pointer">
+                                    Copiar Turno ${turno}
+                                </button>
+                                <button type="button" onclick="openResetConfirmModal('${turno}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-600 hover:text-red-700 text-xs font-semibold transition-colors cursor-pointer">
+                                    Limpar Turno ${turno}
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+
+                let bodyHtml = '';
+                if (records.length === 0) {
+                    bodyHtml = `
+                        <div class="p-6 text-center text-xs text-slate-400">
+                            Nenhum fechamento lançado no <strong>Turno ${turno}</strong> até o momento.
+                        </div>
+                    `;
+                } else {
+                    let qualHorariaSomaAM2 = 0;
+                    let qualHorariaSomaAPg = 0;
+                    let qualAcumuladaTotalM2 = 0;
+
+                    let rowsHtml = '';
+                    records.forEach((rec, index) => {
+                        qualHorariaSomaAM2 += rec.m2A;
+                        qualHorariaSomaAPg += rec.pegadasA;
+                        qualAcumuladaTotalM2 += rec.totalM2;
+
+                        const pctQualAcumulada = qualAcumuladaTotalM2 > 0
+                            ? (qualHorariaSomaAM2 / qualAcumuladaTotalM2) * 100
+                            : 0;
+
+                        const top3C = rec.defeitosC.slice(0, 3);
+                        const top3CHtml = top3C.length > 0
+                            ? top3C.map((d, i) => `
+                                <div class="flex items-center justify-between gap-2 text-[11px] leading-tight">
+                                    <span class="text-slate-700 font-medium truncate max-w-[120px]" title="${d.nome}">${i + 1}. ${d.nome}</span>
+                                    <span class="font-mono font-extrabold text-amber-700 shrink-0 tabular-nums">${fmt(d.pctNoTotal, 2)}%</span>
+                                </div>
+                              `).join('')
+                            : `<span class="text-[11px] text-slate-400 italic">Sem defeitos C</span>`;
+
+                        const top3Q = rec.motivosQuebra.slice(0, 3);
+                        const top3QHtml = top3Q.length > 0
+                            ? top3Q.map((q, i) => `
+                                <div class="flex items-center justify-between gap-2 text-[11px] leading-tight">
+                                    <span class="text-slate-700 font-medium truncate max-w-[120px]" title="${q.nome}">${i + 1}. ${q.nome}</span>
+                                    <span class="font-mono font-extrabold text-red-700 shrink-0 tabular-nums">${fmt(q.pctNoTotal, 2)}%</span>
+                                </div>
+                              `).join('')
+                            : `<span class="text-[11px] text-slate-400 italic">Sem quebra det.</span>`;
+
+                        rowsHtml += `
+                            <tr class="border-b border-slate-200 hover:bg-slate-50/80 transition-colors align-top">
+                                <td class="px-3 py-3 whitespace-nowrap">
+                                    <span class="block font-extrabold text-xs text-slate-900">#${index + 1} • ${rec.identificacao}</span>
+                                    <span class="block text-[11px] font-mono font-bold text-blue-700">${rec.bitolaLabel} ${rec.linha ? `• ${rec.linha}` : ''}</span>
+                                    <span class="block text-[10px] font-mono text-slate-500">${rec.hora}</span>
+                                </td>
+
+                                <td class="px-3 py-3 whitespace-nowrap">
+                                    <div class="grid grid-cols-3 gap-1.5 min-w-[230px] tabular-nums">
+                                        <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1.5 text-center">
+                                            <span class="block text-[9px] uppercase font-extrabold text-emerald-700">Qtd A</span>
+                                            <span class="block font-mono text-xs font-extrabold text-slate-900">${fmt(rec.m2A, 1)}m²</span>
+                                            <span class="block font-mono text-[10px] font-semibold text-emerald-700">${fmt(rec.pegadasA, 1)} pg</span>
+                                        </div>
+                                        <div class="bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 text-center">
+                                            <span class="block text-[9px] uppercase font-extrabold text-amber-700">Qtd C</span>
+                                            <span class="block font-mono text-xs font-extrabold text-slate-900">${fmt(rec.m2C, 1)}m²</span>
+                                            <span class="block font-mono text-[10px] font-semibold text-amber-700">${fmt(rec.pegadasC, 1)} pg</span>
+                                        </div>
+                                        <div class="bg-red-50 border border-red-200 rounded-lg px-2 py-1.5 text-center">
+                                            <span class="block text-[9px] uppercase font-extrabold text-red-700">Quebra</span>
+                                            <span class="block font-mono text-xs font-extrabold text-slate-900">${fmt(rec.m2Q, 2)}m²</span>
+                                            <span class="block font-mono text-[10px] font-semibold text-red-700">${rec.pecasQ} pç</span>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td class="px-3 py-3 whitespace-nowrap text-center tabular-nums">
+                                    <span class="inline-block font-mono text-sm font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                                        ${fmt(rec.pctA, 2)}%
+                                    </span>
+                                </td>
+
+                                <td class="px-3 py-3 min-w-[175px]">
+                                    <div class="bg-amber-50/50 border border-amber-200/80 rounded-lg p-2 space-y-1">
+                                        ${top3CHtml}
+                                    </div>
+                                </td>
+
+                                <td class="px-3 py-3 whitespace-nowrap text-center tabular-nums">
+                                    <span class="inline-block font-mono text-sm font-extrabold text-red-800 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg">
+                                        ${fmt(rec.pctQ, 2)}%
+                                    </span>
+                                </td>
+
+                                <td class="px-3 py-3 whitespace-nowrap text-right bg-blue-50/40 tabular-nums">
+                                    <span class="block font-mono text-xs font-extrabold text-blue-900">${fmt(qualHorariaSomaAM2, 2)} m²</span>
+                                    <span class="block font-mono text-[10px] font-semibold text-slate-500">${fmt(qualHorariaSomaAPg, 1)} pg acum.</span>
+                                </td>
+
+                                <td class="px-3 py-3 whitespace-nowrap text-right bg-blue-50/40 tabular-nums">
+                                    <span class="block font-mono text-xs font-extrabold text-slate-900">${fmt(qualAcumuladaTotalM2, 2)} m²</span>
+                                    <span class="block font-mono text-[10px] font-semibold text-slate-500">Total Turno</span>
+                                </td>
+
+                                <td class="px-3 py-3 whitespace-nowrap text-center bg-blue-50/70 tabular-nums">
+                                    <span class="inline-block font-mono text-sm font-extrabold text-blue-800 bg-blue-100 border border-blue-300 px-2.5 py-1 rounded-lg">
+                                        ${fmt(pctQualAcumulada, 2)}%
+                                    </span>
+                                </td>
+
+                                <td class="px-3 py-3 min-w-[175px]">
+                                    <div class="bg-red-50/50 border border-red-200/80 rounded-lg p-2 space-y-1">
+                                        ${top3QHtml}
+                                    </div>
+                                </td>
+
+                                <td class="px-2 py-3 text-center">
+                                    <button type="button" onclick="deleteRecord('${turno}', ${rec.id})" title="Remover este fechamento" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg transition-colors cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    bodyHtml = `
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100/80 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
+                                        <th class="px-3 py-2.5">Fechamento</th>
+                                        <th class="px-3 py-2.5 text-center">Produção (A | C | Quebra)</th>
+                                        <th class="px-3 py-2.5 text-center">% A</th>
+                                        <th class="px-3 py-2.5">Top 3 Defeitos C</th>
+                                        <th class="px-3 py-2.5 text-center">% Quebra</th>
+                                        <th class="px-3 py-2.5 text-right text-blue-800">Qual. Horária (A)</th>
+                                        <th class="px-3 py-2.5 text-right text-blue-800">Qual. Acumulada</th>
+                                        <th class="px-3 py-2.5 text-center text-blue-800">% Horária / Acum.</th>
+                                        <th class="px-3 py-2.5">Top 3 Quebras</th>
+                                        <th class="px-2 py-2.5 text-center">Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${rowsHtml}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+
+                    if (records.length >= 4) {
+                        bodyHtml += buildTurnoConsolidadoCard(turno, records.slice(0, 4));
+                    }
+                }
+
+                card.innerHTML = headerHtml + bodyHtml;
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * Quadro de Resultado Consolidado Automático ao 4º fechamento do turno
+         */
+        function buildTurnoConsolidadoCard(turno, fourRecords) {
+            let sumM2A = 0, sumPgA = 0;
+            let sumM2C = 0, sumPgC = 0;
+            let sumM2Q = 0, sumPcsQ = 0;
+
+            const turnoDefMap = {};
+            const turnoQuebraMap = {};
+
+            fourRecords.forEach(r => {
+                sumM2A += r.m2A; sumPgA += r.pegadasA;
+                sumM2C += r.m2C; sumPgC += r.pegadasC;
+                sumM2Q += r.m2Q; sumPcsQ += r.pecasQ;
+
+                r.defeitosC.forEach(d => {
+                    turnoDefMap[d.nome] = (turnoDefMap[d.nome] || 0) + d.m2;
+                });
+
+                r.motivosQuebra.forEach(q => {
+                    turnoQuebraMap[q.nome] = (turnoQuebraMap[q.nome] || 0) + q.m2;
+                });
+            });
+
+            const grandTotalM2 = sumM2A + sumM2C + sumM2Q;
+            const finalPctA = grandTotalM2 > 0 ? (sumM2A / grandTotalM2) * 100 : 0;
+            const finalPctC = grandTotalM2 > 0 ? (sumM2C / grandTotalM2) * 100 : 0;
+            const finalPctQ = grandTotalM2 > 0 ? (sumM2Q / grandTotalM2) * 100 : 0;
+
+            const top3DefTurno = Object.entries(turnoDefMap)
+                .map(([nome, m2]) => ({
+                    nome,
+                    pctNoTotal: grandTotalM2 > 0 ? (m2 / grandTotalM2) * 100 : 0
+                }))
+                .sort((a, b) => b.pctNoTotal - a.pctNoTotal)
+                .slice(0, 3);
+
+            const top3QuebraTurno = Object.entries(turnoQuebraMap)
+                .map(([nome, m2]) => ({
+                    nome,
+                    pctNoTotal: grandTotalM2 > 0 ? (m2 / grandTotalM2) * 100 : 0
+                }))
+                .sort((a, b) => b.pctNoTotal - a.pctNoTotal)
+                .slice(0, 3);
+
+            return `
+                <div class="bg-gradient-to-r from-emerald-50 via-white to-blue-50 border-t-2 border-emerald-400 p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+                            <h4 class="text-sm font-extrabold uppercase tracking-wider text-emerald-900">
+                                Resultado Consolidado do Turno ${turno} (4 Fechamentos Concluídos)
+                            </h4>
+                        </div>
+                        <span class="font-mono text-xs font-extrabold bg-white border border-slate-300 text-slate-900 px-3 py-1 rounded-lg tabular-nums">
+                            Produção Total do Turno: ${fmt(grandTotalM2, 2)} m²
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 tabular-nums">
+                        <div class="bg-white border border-emerald-200 rounded-xl p-3 shadow-2xs">
+                            <span class="block text-[10px] uppercase font-extrabold text-emerald-700">Total Qualidade A</span>
+                            <span class="block font-mono text-lg font-extrabold text-slate-900 mt-0.5">${fmt(sumM2A, 2)} m²</span>
+                            <div class="flex items-center justify-between text-[11px] font-mono mt-1">
+                                <span class="text-slate-500 font-semibold">${fmt(sumPgA, 1)} pegadas</span>
+                                <span class="font-extrabold text-emerald-700">${fmt(finalPctA, 2)}%</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-amber-200 rounded-xl p-3 shadow-2xs">
+                            <span class="block text-[10px] uppercase font-extrabold text-amber-700">Total Qualidade C</span>
+                            <span class="block font-mono text-lg font-extrabold text-slate-900 mt-0.5">${fmt(sumM2C, 2)} m²</span>
+                            <div class="flex items-center justify-between text-[11px] font-mono mt-1">
+                                <span class="text-slate-500 font-semibold">${fmt(sumPgC, 1)} pegadas</span>
+                                <span class="font-extrabold text-amber-700">${fmt(finalPctC, 2)}%</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-red-200 rounded-xl p-3 shadow-2xs">
+                            <span class="block text-[10px] uppercase font-extrabold text-red-700">Total Quebra</span>
+                            <span class="block font-mono text-lg font-extrabold text-slate-900 mt-0.5">${fmt(sumM2Q, 2)} m²</span>
+                            <div class="flex items-center justify-between text-[11px] font-mono mt-1">
+                                <span class="text-slate-500 font-semibold">${sumPcsQ} peças</span>
+                                <span class="font-extrabold text-red-700">${fmt(finalPctQ, 2)}%</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs">
+                            <span class="block text-[10px] uppercase font-extrabold text-amber-800 mb-1">Top 3 Defeitos C (Turno)</span>
+                            ${top3DefTurno.length > 0
+                                ? top3DefTurno.map((d, i) => `
+                                    <div class="flex justify-between text-[11px]">
+                                        <span class="text-slate-700 font-medium truncate">${i + 1}. ${d.nome}</span>
+                                        <span class="font-mono font-extrabold text-amber-700">${fmt(d.pctNoTotal, 2)}%</span>
+                                    </div>
+                                  `).join('')
+                                : '<span class="text-[11px] text-slate-400">Nenhum registrado</span>'
+                            }
+                        </div>
+
+                        <div class="bg-white border border-slate-200 rounded-xl p-3 shadow-2xs">
+                            <span class="block text-[10px] uppercase font-extrabold text-red-800 mb-1">Top 3 Quebras (Turno)</span>
+                            ${top3QuebraTurno.length > 0
+                                ? top3QuebraTurno.map((q, i) => `
+                                    <div class="flex justify-between text-[11px]">
+                                        <span class="text-slate-700 font-medium truncate">${i + 1}. ${q.nome}</span>
+                                        <span class="font-mono font-extrabold text-red-700">${fmt(q.pctNoTotal, 2)}%</span>
+                                    </div>
+                                  `).join('')
+                                : '<span class="text-[11px] text-slate-400">Nenhuma registrada</span>'
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Formatação de relatório para WhatsApp
+         */
+        function formatTurnoWhatsAppLines(turno) {
+            const recs = turnoRecords[turno];
+            if (recs.length === 0) return [];
+
+            const lines = [`\n*TURNO ${turno}* (${recs.length}/4 fechamentos)`];
+            let acumA = 0, acumTot = 0;
+
+            recs.forEach((r, idx) => {
+                acumA += r.m2A;
+                acumTot += r.totalM2;
+                const pctAcum = acumTot > 0 ? (acumA / acumTot) * 100 : 0;
+                const topC = r.defeitosC.slice(0, 3).map(d => `${d.nome} (${fmt(d.pctNoTotal, 2)}%)`).join(', ') || 'N/A';
+                const topQ = r.motivosQuebra.slice(0, 3).map(q => `${q.nome} (${fmt(q.pctNoTotal, 2)}%)`).join(', ') || 'N/A';
+
+                lines.push(
+                    `#${idx + 1} [${r.bitolaLabel}${r.linha ? ' - ' + r.linha : ''} • ${r.hora}]`,
+                    `• A: ${fmt(r.m2A, 1)}m² (${fmt(r.pegadasA, 1)}pg) [*${fmt(r.pctA, 2)}%*] | C: ${fmt(r.m2C, 1)}m² [${fmt(r.pctC, 2)}%] | Quebra: ${fmt(r.m2Q, 2)}m² [${fmt(r.pctQ, 2)}%]`,
+                    `• Horária A: ${fmt(acumA, 1)}m² / Acum: ${fmt(acumTot, 1)}m² (*${fmt(pctAcum, 2)}%*)`,
+                    `• Top C: ${topC} | Top Quebra: ${topQ}`
+                );
+            });
+
+            return lines;
+        }
+
+        function copySingleTurnoWhatsApp(turno) {
+            const dataStr = document.getElementById('input-data').value || new Date().toLocaleDateString('pt-BR');
+            const lines = [
+                `*FECHAMENTO DE QUALIDADE DO PRODUTO*`,
+                `Data: ${dataStr}`,
+                `====================================`,
+                ...formatTurnoWhatsAppLines(turno)
+            ];
+            copyTextToClipboard(lines.join('\n'), `Relatório do Turno ${turno} copiado para WhatsApp!`);
+        }
+
+        function copyAllTurnosWhatsAppReport() {
+            const dataStr = document.getElementById('input-data').value || new Date().toLocaleDateString('pt-BR');
+            const lines = [
+                `*FECHAMENTO DE QUALIDADE DO PRODUTO*`,
+                `Data: ${dataStr}`,
+                `====================================`
+            ];
+
+            let hasAny = false;
+            ['A', 'B', 'C'].forEach(t => {
+                const tLines = formatTurnoWhatsAppLines(t);
+                if (tLines.length > 0) {
+                    hasAny = true;
+                    lines.push(...tLines);
+                }
+            });
+
+            if (!hasAny) {
+                showToast('Registre ao menos 1 fechamento antes de copiar o relatório.', 'bg-amber-600');
+                return;
+            }
+
+            copyTextToClipboard(lines.join('\n'), 'Relatório geral dos turnos copiado para WhatsApp!');
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'bg-emerald-600');
+            } catch (e) {
+                showToast('Não foi possível copiar o relatório.', 'bg-red-600');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+
+        /**
+         * Modal: Cadastrar Nova Bitola
+         */
+        function openBitolaModal() {
+            const modal = document.getElementById('modal-nova-bitola');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBitolaModal() {
+            const modal = document.getElementById('modal-nova-bitola');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function previewNewBitolaArea() {
+            const larg = parseFloat(document.getElementById('new-bitola-larg').value) || 0;
+            const comp = parseFloat(document.getElementById('new-bitola-comp').value) || 0;
+            const area = (larg / 100) * (comp / 100);
+            document.getElementById('preview-new-bitola-m2').textContent = `${fmt(area, 5)} m²`;
+        }
+
+        function saveNewBitola() {
+            const nome = document.getElementById('new-bitola-nome').value.trim();
+            const larg = parseFloat(document.getElementById('new-bitola-larg').value);
+            const comp = parseFloat(document.getElementById('new-bitola-comp').value);
+            const pcsCx = parseInt(document.getElementById('new-bitola-pcs-cx').value, 10);
+            const cxsPg = parseInt(document.getElementById('new-bitola-cxs-pg').value, 10);
+
+            if (!nome || !larg || !comp || !pcsCx || !cxsPg || larg <= 0 || comp <= 0 || pcsCx <= 0 || cxsPg <= 0) {
+                showToast('Preencha todos os dados da nova bitola corretamente!', 'bg-red-600');
+                return;
+            }
+
+            const id = nome.toLowerCase().replace(/\s+/g, '_');
+            const areaPecaM2 = (larg / 100) * (comp / 100);
+
+            bitolasMap[id] = {
+                id,
+                label: nome,
+                pecasPorCaixa: pcsCx,
+                caixasPorPegada: cxsPg,
+                areaPecaM2
+            };
+
+            saveStateToStorage();
+            populateBitolaSelect(id);
+            closeBitolaModal();
+
+            document.getElementById('new-bitola-nome').value = '';
+            document.getElementById('new-bitola-larg').value = '';
+            document.getElementById('new-bitola-comp').value = '';
+            document.getElementById('new-bitola-pcs-cx').value = '';
+            document.getElementById('new-bitola-cxs-pg').value = '';
+            document.getElementById('preview-new-bitola-m2').textContent = '0,0000 m²';
+
+            showToast(`Bitola ${nome} cadastrada e ativada!`, 'bg-emerald-600');
+        }
+
+        /**
+         * Modal: Confirmação de Limpeza
+         */
+        function openResetConfirmModal(target = 'ALL') {
+            pendingClearTarget = target;
+            const titleEl = document.getElementById('confirm-modal-title');
+            const descEl = document.getElementById('confirm-modal-desc');
+
+            if (target === 'ALL') {
+                titleEl.textContent = 'Limpar Todos os Turnos?';
+                descEl.innerHTML = 'Isso apagará todos os fechamentos registrados nos <strong>Turnos A, B e C</strong>. Esta ação não pode ser desfeita.';
+            } else {
+                titleEl.textContent = `Limpar Turno ${target}?`;
+                descEl.innerHTML = `Isso apagará todos os fechamentos registrados apenas no <strong>Turno ${target}</strong>.`;
+            }
+
+            const modal = document.getElementById('modal-confirm-reset');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetConfirmModal() {
+            const modal = document.getElementById('modal-confirm-reset');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeConfirmedClear() {
+            if (pendingClearTarget === 'ALL') {
+                turnoRecords = { A: [], B: [], C: [] };
+                document.getElementById('input-data').value = new Date().toISOString().split('T')[0];
+                saveMetadataToStorage();
+                showToast('Novo dia iniciado! Todos os registros dos turnos foram apagados.', 'bg-slate-800');
+            } else {
+                turnoRecords[pendingClearTarget] = [];
+                showToast(`Registros do Turno ${pendingClearTarget} apagados.`, 'bg-slate-800');
+            }
+            saveStateToStorage();
+            selectTurno(selectedTurno);
+            renderAllTurnosReport();
+            closeResetConfirmModal();
+        }
+
+        /**
+         * Toast de feedback
+         */
+        let toastTimer;
+        function showToast(msg, bgClass = 'bg-emerald-600') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toast.className = `fixed bottom-5 right-5 z-50 transition-all duration-300 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs font-bold ${bgClass}`;
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+            }, 3200);
+        }
+
+        /**
+         * Relógio do cabeçalho
+         */
+        function updateLiveClock() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent =
+                now.toLocaleDateString('pt-BR') + ' ' +
+                now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        /**
+         * Inicialização
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadMetadataFromStorage();
+            updateLiveClock();
+            setInterval(updateLiveClock, 15000);
+
+            loadStateFromStorage();
+            populateBitolaSelect();
+            selectTurno('A');
+            resetCurrentForm();
+            renderAllTurnosReport();
+        });
+    </script>
+</body>
+</html>
